@@ -19,6 +19,28 @@
   <img src="docs/images/builder.png" alt="The MTFWBuilder build page: the Device tab of the config form with an owner name filled in, and the Build Firmware section with the Heltec V4 variant selected on firmware v2.7.26." width="720">
 </p>
 
+## Mesh Mazowsze — predefiniowany formularz
+
+Domyślnie strona `/` pozwala wpisać tylko opcjonalne `short_name` (4 znaki) i
+`long_name` (25 bajtów UTF-8). Pozostawienie pola pustego zachowuje nazwę domyślną firmware.
+Wybór wariantu urządzenia i wersji firmware pozostaje dostępny do kompilacji.
+
+Stałe ustawienia są w [`mtfwbuilder/data/mesh_mazowsze.json`](mtfwbuilder/data/mesh_mazowsze.json).
+Podgląd, pobieranie i kompilacja z formularza korzystają z tego samego pliku po stronie serwera.
+Puste dane logowania MQTT i pusty dzwonek są zapisywane jawnie; niewymienione klucze nie są
+zapisywane, więc pozostają domyślne firmware. Logo OEM jest zapisane bez zmian.
+Adres brokera to `loranet.pl`, strefa Warszawy ma format POSIX, a zgoda MQTT używa klucza
+`USERPREFS_CONFIG_LORA_CONFIG_OK_TO_MQTT`.
+
+Jeżeli skan wybranej wersji firmware wykryje nieobsługiwany klucz, aplikacja zwróci błąd 422,
+zamiast pominąć ustawienie profilu. Bez skanu można pobrać pełny plik, ale jego zgodność nie
+jest potwierdzona (ostrzeżenie w podglądzie i nagłówku `X-Userprefs-Note`).
+
+Dotychczasowy pełny formularz opisany poniżej jest zachowany jako opcjonalny tryb zgodności:
+`config_form_mode: full` w `config.yaml` lub `MTFW_CONFIG_FORM_MODE=full`.
+Bez tego ustawienia aktywny jest tryb `mesh-mazowsze`; nie trzeba zmieniać konfiguracji wdrożenia.
+Tryb ten upraszcza formularz, nie jest blokadą pozostałych funkcji API, profili, flot ani Push config.
+
 ## Why MTFWBuilder
 
 I made MTFWBuilder because it's easy to have a GUI to build and flash these firmwares when

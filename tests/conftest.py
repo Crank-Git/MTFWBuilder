@@ -100,7 +100,9 @@ def settings_env(tmp_path, monkeypatch):
     """
     monkeypatch.setenv("MTFW_BASE_DIR", str(tmp_path))
     monkeypatch.setenv("MTFW_DATA_DIR", str(tmp_path))
-    config = {"admin_password_hash": _ADMIN_PASSWORD_HASH, "secret_key": SECRET_KEY}
+    # Existing general-form tests explicitly exercise the supported full mode.
+    # The preset tests select the production default, mesh-mazowsze.
+    config = {"admin_password_hash": _ADMIN_PASSWORD_HASH, "secret_key": SECRET_KEY, "config_form_mode": "full"}
     (tmp_path / "config.yaml").write_text(yaml.safe_dump(config))
     return tmp_path
 

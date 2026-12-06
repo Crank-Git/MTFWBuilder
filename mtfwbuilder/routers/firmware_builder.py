@@ -14,7 +14,7 @@ from mtfwbuilder.database import find_firmware_source, list_firmware_sources, li
 from mtfwbuilder.htmx import fragment_or_json, is_htmx
 from mtfwbuilder.models import Artifact, ConfigRequest, FirmwareSource
 from mtfwbuilder.rate_limit import build_rate_limit, limiter
-from mtfwbuilder.routers.config_generator import field_error, generate_for_version, key_scan
+from mtfwbuilder.routers.config_generator import config_context, field_error, generate_for_version, key_scan
 from mtfwbuilder.services import build_service
 from mtfwbuilder.services.build_service import DeviceVariant
 from mtfwbuilder.services.userprefs_keys import KeyScan
@@ -66,7 +66,7 @@ async def start_build(request: Request) -> Response:
     # An empty field asks for the default firmware version, the same as no field.
     firmware_version = form.get("firmware_version") or None
     variant = await _registry_variant(request, variant_id, firmware_version)
-    config_content = await _config_content(form, await key_scan(request, firmware_version))
+    config_content = await _config_content(form, await key_scan(request, firmware_version), config_context(request))
 
     try:
         ctx = await request.app.state.build_queue.submit(variant, config_content, firmware_version)
@@ -146,7 +146,7 @@ def panel_context(ctx: build_service.BuildContext) -> dict:
     }
 
 
-async def _config_content(form, scan: KeyScan | None) -> str:
+async def _config_content(form, scan: KeyScan | None, context: dict[str, str] | None = None) -> str:
     """Return the userPrefs file of the build form, from the source that `config_source` names.
 
     `scan` is the key scan of the firmware version of the build.
@@ -154,9 +154,9 @@ async def _config_content(form, scan: KeyScan | None) -> str:
     source = form.get("config_source", "upload")
     if source == "form":
         fields = {k: v for k, v in form.items() if k not in ("variant", "config_source", "firmware_version")}
-        return _validated(lambda: ConfigRequest.model_validate(fields), scan)
+        return _validated(lambda: ConfigRequest.model_validate(fields, context=context), scan)
     if source == "current":
-        return _config_from_json(form.get("config_json"), scan)
+        return _config_from_json(form.get("config_json"), scan, context)
     return await _config_from_upload(form.get("userPrefs"))
 
 
@@ -174,14 +174,14 @@ def _validated(parse, scan: KeyScan | None) -> str:
     return generate_for_version(config, scan)
 
 
-def _config_from_json(config_json: str | None, scan: KeyScan | None) -> str:
+def _config_from_json(config_json: str | None, scan: KeyScan | None, context: dict[str, str] | None = None) -> str:
     """Return the userPrefs file that the generator makes from the config JSON of the form.
 
     Raises HTTP 400 when the form holds no config, and a 422 field error when `ConfigRequest` rejects it.
     """
     if not config_json:
         raise HTTPException(status_code=400, detail="No configuration data provided")
-    return _validated(lambda: ConfigRequest.model_validate_json(config_json), scan)
+    return _validated(lambda: ConfigRequest.model_validate_json(config_json, context=context), scan)
 
 
 async def _config_from_upload(upload) -> str:

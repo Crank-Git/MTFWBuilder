@@ -27,6 +27,12 @@ NOTE_HEADER = "X-Userprefs-Note"
 _LEFT_OUT = "keys that v2.7.26 does not read are left out."
 
 
+def config_context(request: Request) -> dict[str, str]:
+    """Select the server's form preset, independently of hidden browser fields."""
+    mode = request.app.state.settings.config_form_mode
+    return {"preset": mode} if mode == "mesh-mazowsze" else {}
+
+
 def field_error(location: tuple[str, ...], message: str) -> dict:
     """Return one 422 error item for the body field at `location`."""
     return {"type": "value_error", "loc": ("body", *location), "msg": message}
@@ -76,6 +82,8 @@ async def _userprefs_file(request: Request, config: ConfigRequest) -> tuple[str,
     content = generate_for_version(config, scan)
     if scan is not None:
         return content, {}
+    if config.preset:
+        return content, {NOTE_HEADER: "Firmware key scan unavailable; preset compatibility has not been verified."}
     record = await find_firmware_source(request.app.state.settings.database_path, version)
     if record is None:
         return content, {NOTE_HEADER: f"No firmware version is installed; {_LEFT_OUT}"}
@@ -88,6 +96,11 @@ async def generate(config: ConfigRequest, request: Request, response: Response) 
 
     Without a key scan of the firmware version, the header `X-Userprefs-Note` names the left-out keys.
     """
+    try:
+        config = ConfigRequest.model_validate(config.model_dump(exclude_none=True), context=config_context(request))
+    except ValidationError as e:
+        errors = [{**error, "loc": ("body", *error["loc"])} for error in e.errors(include_url=False)]
+        raise RequestValidationError(errors) from e
     content, headers = await _userprefs_file(request, config)
     response.headers.update(headers)
     return PreviewResponse(success=True, content=content)
@@ -122,11 +135,11 @@ async def _read_config(request: Request) -> ConfigRequest:
     """
     try:
         if "application/json" in request.headers.get("content-type", ""):
-            return ConfigRequest.model_validate_json(await request.body())
+            return ConfigRequest.model_validate_json(await request.body(), context=config_context(request))
         form = await request.form()
         if "config" in form:
-            return ConfigRequest.model_validate_json(form["config"])
-        return ConfigRequest.model_validate(dict(form))
+            return ConfigRequest.model_validate_json(form["config"], context=config_context(request))
+        return ConfigRequest.model_validate(dict(form), context=config_context(request))
     except ValidationError as e:
         errors = [{**error, "loc": ("body", *error["loc"])} for error in e.errors(include_url=False)]
         raise RequestValidationError(errors) from e

@@ -11,6 +11,7 @@ from typing import Any
 from mtfwbuilder.key_bytes import ADMIN_KEY_LENGTH, byte_array, decode_key
 from mtfwbuilder.meshtastic_enums import ENUM_C_VALUES
 from mtfwbuilder.models import CHANNEL_SLOTS, MESH_BEACON_TARGETS
+from mtfwbuilder.services.presets import MESH_MAZOWSZE, mesh_mazowsze
 from mtfwbuilder.services.userprefs_keys import KeyScan
 from mtfwbuilder.time_zones import to_posix_tz
 
@@ -178,6 +179,9 @@ def version_errors(config_data: dict[str, Any], scan: KeyScan | None) -> list[tu
     - With block position on, the channel 0 PSK is 16 or 32 bytes.
     - The joined canned messages are 200 bytes or fewer.
     """
+    if config_data.get("preset") == MESH_MAZOWSZE:
+        # A preset is all-or-nothing: never silently drop a fixed setting for an older version.
+        return [] if scan is None else _scan_errors(mesh_mazowsze(config_data), scan)
     written = json.loads(generate_jsonc(config_data, firmware_keys=VERSION_GATED_KEYS))
     errors = [] if scan is None else _scan_errors(written, scan) + _channel_slot_errors(config_data, scan)
     firmware_keys = scan.keys if scan is not None else DEFAULT_FIRMWARE_KEYS
@@ -225,6 +229,8 @@ def generate_jsonc(config_data: dict[str, Any], firmware_keys: frozenset[str] = 
     Raises:
         ValueError: An admin key is not 32 bytes, or the time zone is unknown.
     """
+    if config_data.get("preset") == MESH_MAZOWSZE:
+        return json.dumps(mesh_mazowsze(config_data), indent=2)
     output: dict[str, str] = {}
 
     channels_to_write = config_data.get("channels_to_write", "1")

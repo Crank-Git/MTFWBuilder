@@ -4,6 +4,21 @@ Every API route is under `/api/v1`. The running app serves the OpenAPI documenta
 `/docs`, for example `http://localhost:5000/docs`. This page adds the behavior that the
 OpenAPI schema does not show.
 
+## Mesh Mazowsze preset
+
+The default `config_form_mode` is `mesh-mazowsze`. Generate, preview, download and form/current-config
+build requests use the server's fixed preset and accept only `owner_short_name`, `owner_long_name`
+and the firmware selection. Other config values are ignored, even if the hidden `preset` field is absent.
+Names are optional; empty names leave firmware defaults. The output preserves explicit empty MQTT
+credentials and ringtone, and omits all settings outside the preset.
+
+An incompatible firmware key scan returns 422; preset keys are never silently removed. Without a scan,
+the full preset is generated and generate/preview/download set `X-Userprefs-Note` to say compatibility
+has not been verified. Uploaded userPrefs builds and other APIs remain general-purpose.
+
+Set `config_form_mode: full` to retain the general editor and the general request behavior documented
+below. In full mode a request can still opt into the preset with `"preset": "mesh-mazowsze"`.
+
 ## Routes
 
 - `POST /api/v1/generate` — Generate config from JSON

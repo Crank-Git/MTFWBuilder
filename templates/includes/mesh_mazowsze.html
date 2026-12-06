@@ -1,0 +1,35 @@
+<div class="config-section" id="mesh-mazowsze-section">
+    <h3 class="section-title"><i class="bi bi-geo-alt-fill text-success"></i>Mesh Mazowsze</h3>
+    <div class="alert alert-info" id="factoryDefaultBanner" role="note">
+        Ustawienia są predefiniowane. Urządzenie zastosuje je przy pierwszym uruchomieniu
+        lub po przywróceniu ustawień fabrycznych. Możesz opcjonalnie wpisać tylko nazwy urządzenia.
+    </div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label for="ownerShortName" class="form-label">short_name</label>
+            <input type="text" class="form-control" id="ownerShortName" name="owner_short_name"
+                   maxlength="4" autocomplete="off" aria-describedby="short-name-help error-owner_short_name">
+            <div id="short-name-help" class="form-text">Opcjonalnie, maksymalnie 4 znaki.</div>
+            <div id="error-owner_short_name" class="field-error invalid-feedback d-block"></div>
+        </div>
+        <div class="col-md-8">
+            <label for="ownerLongName" class="form-label">long_name</label>
+            <input type="text" class="form-control" id="ownerLongName" name="owner_long_name"
+                   maxlength="25" autocomplete="off" aria-describedby="long-name-help error-owner_long_name">
+            <div id="long-name-help" class="form-text">Opcjonalnie, maksymalnie 25 bajtów UTF-8. Puste nazwy pozostaną domyślne.</div>
+            <div id="error-owner_long_name" class="field-error invalid-feedback d-block"></div>
+        </div>
+    </div>
+    <details class="mt-3">
+        <summary>Predefiniowane ustawienia (tylko do odczytu)</summary>
+        <ul class="mt-2 mb-0">
+            <li>Strefa: Europe/Warsaw, edycja DIY, rola CLIENT_MUTE.</li>
+            <li>LoRa: EU_868, MEDIUM_FAST; Ignore MQTT i OK to MQTT włączone.</li>
+            <li>Kanały: MediumFast (precyzja 17), WAWtest, PLwaw; uplink włączony, downlink wyłączony.</li>
+            <li>Inteligentna pozycja włączona; interwał pozycji 10800 s, telemetrii urządzenia 14400 s.</li>
+            <li>MQTT: loranet.pl, temat msh/PL/MZ/Warszawa, szyfrowanie włączone, pusty login i hasło.</li>
+            <li>Logo OEM 50 × 28, tekst „Mesh Mazowsze”, rozmiar czcionki 0, pusty dzwonek.</li>
+            <li>Pozostałe ustawienia: domyślne firmware. Pełne wartości sprawdzisz w podglądzie.</li>
+        </ul>
+    </details>
+</div>

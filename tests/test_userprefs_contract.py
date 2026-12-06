@@ -24,7 +24,7 @@ FIXTURE_DIR = Path(__file__).resolve().parent / "fixtures" / "firmware"
 ADMIN_KEY = "ab" * 32
 
 # `preview_only` selects the response shape and never reaches the generator.
-NOT_A_USERPREFS_FIELD = {"preview_only"}
+NOT_A_USERPREFS_FIELD = {"preview_only", "preset"}
 
 
 def firmware_version() -> str:

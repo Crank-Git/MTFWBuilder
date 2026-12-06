@@ -232,6 +232,9 @@ class ChannelConfig(_UserPrefsFields):
 class ConfigRequest(_UserPrefsFields):
     """Request body for generating a userPrefs.jsonc configuration."""
 
+    # The home page uses fixed factory defaults; API clients may still use the general generator.
+    preset: Literal["mesh-mazowsze"] | None = None
+
     # Basic device info
     owner_short_name: str | None = None
     owner_long_name: str | None = None
@@ -405,6 +408,28 @@ class ConfigRequest(_UserPrefsFields):
     preview_only: bool = False
 
     model_config = {"extra": "allow"}
+
+    @model_validator(mode="before")
+    @classmethod
+    def _preset_fields(cls, data: Any, info: ValidationInfo) -> Any:
+        """A preset accepts names and a firmware selection, never custom settings."""
+        if not isinstance(data, dict):
+            return data
+        preset = (info.context or {}).get("preset") or data.get("preset")
+        if preset == "mesh-mazowsze":
+            allowed = {"owner_short_name", "owner_long_name", "firmware_version"}
+            return {"preset": preset, **{key: value for key, value in data.items() if key in allowed}}
+        return data
+
+    @field_validator("owner_short_name", "owner_long_name")
+    @classmethod
+    def _check_preset_name(cls, value: str | None, info: ValidationInfo) -> str | None:
+        if info.data.get("preset") and value:
+            if info.field_name == "owner_short_name" and len(value) > MAX_SHORT_NAME_LENGTH:
+                raise ValueError(f"the short name is more than {MAX_SHORT_NAME_LENGTH} characters")
+            if info.field_name == "owner_long_name" and len(value.encode()) > MAX_LONG_NAME_BYTES:
+                raise ValueError(f"the long name is more than {MAX_LONG_NAME_BYTES} bytes")
+        return value
 
     @model_validator(mode="before")
     @classmethod

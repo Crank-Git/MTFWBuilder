@@ -42,9 +42,8 @@ async def index(request: Request, build: str | None = None):
 
     The build controls are the variant picker, the firmware version selector and the Build control.
     The selector lists the installed firmware sources, and selects the newest installed stable firmware version.
-    The form hides each control and enum value that the default firmware version does not read (FR-config-coverage-16).
-
-    The profile controls save the form as a profile and load a profile into the form (FR-fleet-builds-1 and -4).
+    By default the form accepts only owner names for the fixed Mesh Mazowsze preset.
+    In full mode the form filters controls by firmware support and offers profile and import controls.
 
     Args:
         build: The build id of the build that the progress panel shows (FR-frontend-htmx-10).
@@ -56,7 +55,8 @@ async def index(request: Request, build: str | None = None):
     session = get_session_token(request)
     # Only an admin stores secrets in a profile (FR-fleet-builds-3), and only when the profile route reads the field.
     offer_stored_secrets = (
-        "stores_secrets" in ProfileRequest.model_fields
+        settings.config_form_mode == "full"
+        and "stores_secrets" in ProfileRequest.model_fields
         and session is not None
         and validate_session_token(session, settings)
     )
@@ -92,7 +92,8 @@ async def index(request: Request, build: str | None = None):
     ctx = request.app.state.build_queue.get(build) if build else None
     if ctx is not None:
         context.update(panel_context(ctx))
-    response = templates.TemplateResponse(request, "index.html", context)
+    template = "index.html" if settings.config_form_mode == "mesh-mazowsze" else "full_config.html"
+    response = templates.TemplateResponse(request, template, context)
     if nonce:
         set_cookie(response, request, CSRF_COOKIE, nonce)
     return response

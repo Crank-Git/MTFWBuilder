@@ -9,6 +9,9 @@ admin_password: "your_secure_admin_password_here"
 # Generate one: python -c "import os; print(os.urandom(32).hex())"
 secret_key: "change-me-in-production"
 
+# Home form: mesh-mazowsze (default, only owner names), or full (legacy editor)
+# config_form_mode: mesh-mazowsze
+
 # Build settings
 # max_queue_size: 5
 # build_timeout_seconds: 900

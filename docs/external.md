@@ -12,6 +12,7 @@ Settings read `config.yaml` first, then `MTFW_<FIELD>` environment variables
 | `MTFW_LOG_LEVEL` | Log level | built |
 | `MTFW_LOG_JSON` | JSON log format | built |
 | `MTFW_DEBUG` | Debug mode | built |
+| `MTFW_CONFIG_FORM_MODE` | Select the fixed preset home form or the full configuration editor | built |
 | `MTFW_BASE_DIR` | Project root. Holds `config.json` and the old paths that the startup move reads. | built |
 | `MTFW_FIRMWARE_DIR` | Firmware source directory. Default `firmware/` in the data directory. | built |
 | `MTFW_TEMP_DIR` | Build directories. Default `artifacts/` in the data directory. | built |

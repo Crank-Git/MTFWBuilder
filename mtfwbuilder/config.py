@@ -7,7 +7,7 @@ import secrets
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 import bcrypt
 import yaml
@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     """Application settings loaded from config.yaml and environment variables."""
 
     debug: bool = False
+    # Keep the general form available for deployments that do not use the local preset.
+    config_form_mode: Literal["mesh-mazowsze", "full"] = "mesh-mazowsze"
 
     # Paths
     base_dir: Path = Path(__file__).resolve().parent.parent

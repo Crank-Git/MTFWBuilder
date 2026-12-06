@@ -70,10 +70,16 @@ def _wait_until_up(url: str, server: subprocess.Popen) -> None:
     raise AssertionError(f"the server did not answer at {url}")
 
 
-def _server_env(base) -> dict:
+def _server_env(base, config_form_mode="full") -> dict:
     """Return the environment of a server that reads every path from `base` and builds with the fake `pio`."""
     (base / "config.yaml").write_text(
-        yaml.safe_dump({"admin_password_hash": _ADMIN_PASSWORD_HASH, "secret_key": SECRET_KEY})
+        yaml.safe_dump(
+            {
+                "admin_password_hash": _ADMIN_PASSWORD_HASH,
+                "secret_key": SECRET_KEY,
+                "config_form_mode": config_form_mode,
+            }
+        )
     )
     # The Playwright sync API runs an event loop in this process, so the fixture creates the tables without asyncio.
     with closing(sqlite3.connect(base / "mtfwbuilder.db")) as db:
